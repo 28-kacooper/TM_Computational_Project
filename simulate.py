@@ -2,21 +2,33 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 """Parameters can be put here ; assuming non-dimensionalized constants"""
+"""
+Non-dimensionalization: 
+t = sqrt(mR/g)
+
+
+"""
 kappa = 5.0
 r0 = 2 # rest length
 time_scale = 50 
 n = 5000 # number of points
-psi0 = 0 
-theta0 =  
-phi0 =  
-rdot0 = 
-psidot0 = 
-thetdot0 = 
-phidot0 =
-I1 = 0.5 # inertia of rod
 
-"""To-Do : think we need rod inertia"""
-def M_mat(q):
+psi0 = 0 
+theta0 = 0
+phi0 =  0
+rdot0 = 0
+psidot0 = 0
+thetdot0 = 0
+phidot0 = 0
+I1 = 0.5 # inertia of rod / comes with big R
+m1 = 1
+m2 = 2
+m3 = 3
+m4 = 4
+g = 10.0
+
+
+def M_term(q):
     """ Assume we want Lagrangian of q^TMq + ... """
     r, psi, theta, phi = q
     comb = np.sqrt(1+r**2) # non-dimensionalized version of sqrt(R**2 + r**2)
@@ -27,12 +39,12 @@ def M_mat(q):
     M[1,1] = r**2
     M[1,2] = -r*comb*np.sin(psi)
     M[1,3] = -r*comb*np.cos(psi)*np.sin(theta)
-    M[2,2] = comb**2 + I1 # added rod inertia here for invertability
+    M[2,2] = comb**2  # added rod inertia here for invertability
     M[3,3] = comb**2*np.sin(theta)**2
     return M + np.triu(M, 1).T # adds upper triangle to lower part (source: https://koshurai.medium.com/unlock-the-power-of-numpy-master-np-triu-and-np-tril-like-a-pro-3f24d39c3ea2)
 
 """Potential matrix"""
-def U_mat(q):
+def U_term(q):
     r, psi, theta, phi = q
     return np.cos(theta) + r*np.cos(psi)*np.sin(theta) + 0.5*kappa*(r - r0)**2
 
@@ -55,12 +67,12 @@ def dM(q):
         # this does the perturbing / finds the slope / change
         qc[k] += 1j*h
         # recalculates m at new dofs
-        out[k] = M_mat(qc).imag / h
+        out[k] = M_term(qc).imag / h
     return out
 
 def double_dot(t, s):
     q, qdot = s[:4], s[4:]
-    M = M_mat(q).real
+    M = M_term(q).real
     D = dM(q)
    
    # apply changes to m to calculate acceleration here

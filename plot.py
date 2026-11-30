@@ -1,14 +1,19 @@
-"""Acknowlegement : the second function was built with an LLM, mostly for testinf and it will probably change
-but I believe it was made in a way that aligns with course guidelines"""
+"""To-Do : make state space plot"""
+
+
+
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-data = np.load("traj.npz")
-t, q = data["t"], data["q"]          
-names = ["r", "psi", "theta", "phi"]
 
-fig, axs = plt.subplots(4, 1, sharex=True, figsize=(8, 7))
+for i in range(len(initial_conditions)):
+    data = np.load("traj.npz")
+    t, q = data["t"], data["q"]          
+    names = ["r", "psi", "theta", "phi"]
+
+    fig, axs = plt.subplots(4, 1, sharex=True, figsize=(8, 7))
+
 for i, ax in enumerate(axs):
     ax.plot(t, q[:, i])
     ax.set_ylabel(names[i])
