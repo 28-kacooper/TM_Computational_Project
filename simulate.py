@@ -2,10 +2,17 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 """Parameters can be put here ; assuming non-dimensionalized constants"""
-kappa = 
-r0 = # rest length
+kappa = 5.0
+r0 = 2 # rest length
 time_scale = 50 
 n = 5000 # number of points
+psi0 = 0 
+theta0 =  
+phi0 =  
+rdot0 = 
+psidot0 = 
+thetdot0 = 
+phidot0 =
 I1 = 0.5 # inertia of rod
 
 """To-Do : think we need rod inertia"""
@@ -72,8 +79,8 @@ def double_dot(t, s):
     return np.concatenate([qdot, qddot])
     
 
-if __name__ == "__main__"":
-    s0 = np.array([r, psi, theta, phi, rdot, psifot, thetaot, phidot])
+if __name__ == "__main__":
+    s0 = np.array([r0, psi0, theta0, phi0, rdot0, psidot0, thetdot0, phidot0])
     t_range = np.linspace(0, T_END, N_PTS)
-    sol = solve_ivp(double_dot_here, (0, T_END), s0, t_eval=t_eval, rtol=1e-10, atol=1e-12)
+    sol = solve_ivp(double_dot, (0, T_END), s0, t_eval=t_eval, rtol=1e-10, atol=1e-12)
     np.savez("traj.npz", t=sol.t, q=sol.y[:4].T)
