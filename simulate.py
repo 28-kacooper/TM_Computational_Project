@@ -5,9 +5,14 @@ from scipy.integrate import solve_ivp
 """
 Non-dimensionalization: 
 t = sqrt(mR/g)
+every term in r is divisible by m; go bye bye
 
+
+To-Do: quantum pendulum ; only spin changes; neutrino changes mass based on w; make rigid rod
 
 """
+
+initial_conditions = [[psi0, theta0, phi0, rdot0, psidot0, thetadot0, phidot0]]
 kappa = 5.0
 r0 = 2 # rest length
 time_scale = 50 
@@ -18,7 +23,7 @@ theta0 = 0
 phi0 =  0
 rdot0 = 0
 psidot0 = 0
-thetdot0 = 0
+thetadot0 = 0
 phidot0 = 0
 I1 = 0.5 # inertia of rod / comes with big R
 m1 = 1

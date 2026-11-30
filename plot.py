@@ -3,14 +3,16 @@
 
 
 
+
 import numpy as np
 import matplotlib.pyplot as plt
 
 
-for i in range(len(initial_conditions)):
-    data = np.load("traj.npz")
-    t, q = data["t"], data["q"]          
-    names = ["r", "psi", "theta", "phi"]
+
+
+data = np.load("traj.npz")
+t, q = data["t"], data["q"]          
+names = ["r", "psi", "theta", "phi"]
 
     fig, axs = plt.subplots(4, 1, sharex=True, figsize=(8, 7))
 
