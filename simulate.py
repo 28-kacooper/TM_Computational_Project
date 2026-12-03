@@ -22,7 +22,7 @@ kappa = 5.0
 r_rest = 2.0 # non dimensionalized rest length (r0/R)
 I_rod = 0.5
 time = 50.0  # in seconds
-n = 5000 # number of points
+n = 1000000 # number of points
 
 # let integrator tolerances be set??
 RTOL, ATOL = 1e-10, 1e-12 
@@ -31,10 +31,8 @@ RTOL, ATOL = 1e-10, 1e-12
 # form is (r, psi, theta, phi, rdot, psidot, thetadot, phidot)
 # equilbrium is where theta = 0, pi ; small pertubations
 initial_conditions = [
-    [1.0, 0.1, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5],
-    [1.5, 0.3, 1.0, 0.0, 0.0, 0.0, 0.0, 0.5],
-    [2.0, 0.3, 1.2, 0.0, 0.0, 0.0, 0.0, 0.5],
-    [2.0, 0.8, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [1.0, 0.3, 0.5, 1.0, 0.0, 0.0, 0.0, 0.5],
+    
 ]
 
 labels = [f"IC {i}" for i in range(len(initial_conditions))]
@@ -107,9 +105,12 @@ if __name__ == "__main__":
     names = ["r", "psi", "theta", "phi"]
     fig, ax = plt.subplots(4, 1, sharex=True, figsize=(9, 8))
     for initial_cond, lab in zip(initial_conditions, labels):
-        sol = simulate(initial_cond)
         for i in range(4):
-            ax[i].plot(sol.t, sol.y[i], label=lab)
+            if 0 < i < 4:
+                ax[i].plot(simulate(initial_cond).t, (simulate(initial_cond).y[i] % (2*np.pi)), label=lab)
+            else: 
+                ax[i].plot(simulate(initial_cond).t, simulate(initial_cond).y[i], label=lab)
+
     for j in range(4):
         ax[i].set_ylabel(names[i])
     ax[-1].set_xlabel("t")
