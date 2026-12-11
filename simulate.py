@@ -4,11 +4,10 @@ from scipy.integrate import solve_ivp
 
 """Parameters can be put here ; assuming non-dimensionalized constants"""
 """
-q = (r, psi, theta, phi)  # phi is cyclic
-state = (r, psi, theta, phi, rdot, psidot, thetadot, phidot)
+q = (psi, theta, phi)  # phi is cyclic
+state = (psi, theta, phi, psidot, thetadot, phidot)
 
 Non-dimensionalization: 
-r' = r/R
 
 tau = sqrt(R/g)
 t' = t/tau
