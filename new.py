@@ -81,11 +81,11 @@ for theta, thetadot, phi, phidot, psi, psidot in initial_conditions:
 
     fig, ax = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
     ax[0].plot(q.t, theta_unwrapped)
-    ax[0].set(ylabel=r"$\theta$ (rad)", title=r"$\theta v.s. t")
+    ax[0].set(ylabel=r"$\theta$ (rad)", title=r"$\theta$ v.s. t")
     ax[1].plot(q.t, phi_unwrapped)
     ax[1].set(ylabel=r"$\phi$ (rad)", title=r"$\phi$ v.s. t")
     ax[2].plot(q.t, psi_unwrapped)
-    ax[2].set(ylabel=r"\psi (rad)", xlabel="time (s)", title=r"$\psi$ v.s. t ")
+    ax[2].set(ylabel=r"$\psi$ (rad)", xlabel="time (s)", title=r"$\psi$ v.s. t ")
 
 
     """3D plot in Cartesians, based on projections"""
@@ -126,7 +126,7 @@ def phase_plots():
 
         ax[1].plot(ph_w, phd, lw=0.6)
         ax[1].plot(ph_w[0], phd[0])
-        ax[1].set(xlabel=r"$\phi\ \mathrm{(wrapped)}$", ylabel=r"$\dot{\phi}$", title=r"$\phi$ phase plot")
+        ax[1].set(xlabel=r"$\phi$", ylabel=r"$\dot{\phi}$", title=r"$\phi$ phase plot")
         fig.tight_layout()
     plt.show()
 
