@@ -14,8 +14,13 @@ lam3 = m*r**2/2
  
 # initial conditions (form is theta, thetadot, phi, phidot, psi) in inertial frame
 initial_conditions = [
-    [1.0, 0.0, 0.0, 1.0, 0.2, 5.0],
-    [2.5, 0.0, 0.0, 1.0, 0.0, 5.0],
+    # fast spin 
+    [1.0, 0.0, 0.0, 0.66, 0.2, 60.0], # steady precession
+    [1.0, 0.0, 0.0,  0.30, 0.0, 60.0], # wavy nutation
+    [1.0, 0.0, 0.0,  0.00, 0.0, 60.0],
+   
+    [1.0, 0.0, 0.0,  1.00, 0.2, 5.0],
+
     ]
 labels = [f"IC {i}" for i in range(len(initial_conditions))]
 
@@ -48,7 +53,7 @@ def ELeqns(t, q, p_psi):
     return [thetadot, thetaddot, phidot, phiddot, psidot]
 
 def energy(t, theta, thetadot, phidot,p_psi):
-    """There's stretching, so we abandon that term for the conservation check"""
+    """There's stretching, so we abandon that term for the conservation of energy check"""
     # from the 
     T = 0.5*(m*(l(t)**2/3 + r**2/4))*(thetadot**2 + phidot**2*np.sin(theta)**2 + p_psi**2/(lam3))
     U = 0.5 *m*g*l(t)*np.cos(theta)
@@ -59,7 +64,7 @@ def wrap(angle):
     """Wrap to [-pi, pi)."""
     return (angle + np.pi) % (2*np.pi) - np.pi
 
-""""""
+
 def wrap_euler(theta, phi, psi):
     """Put theta in [0, pi] and phi, psi in [-pi, pi), keeping the same orientation."""
     theta = wrap(theta)
