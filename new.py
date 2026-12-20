@@ -14,13 +14,18 @@ lam3 = m*r**2/2
  
 # initial conditions (form is theta, thetadot, phi, phidot, psi) in inertial frame
 initial_conditions = [
-    #[1.0, 0.0, 0.0,  0.30, 0.0, 60.0], # wavy nutation
-    [1.0, 0.0, 0.0,  0.00, 0.0, 60.0],
-   
-    #[1.0, 0.0, 0.0,  1.00, 0.2, 5.0],
-
-    ]
-labels = [f"IC {i}" for i in range(len(initial_conditions))]
+    [1.0, 0.0, 0.0,  0.00, 0.0, 60.0],   
+    [1.0, 0.0, 0.0,  0.30, 0.0, 60.0],   
+    [1.0, 0.0, 0.0,  0.65, 0.0, 60.0],   
+    [1.0, 0.0, 0.0, -0.50, 0.0, 60.0],   
+    """"Set, with more stability
+    [0.05, 0.0, 0.0, 0.0, 0.0, 15.0],
+    [0.05, 0.0, 0.0, 0.0, 0.0, 20.0],  
+    [0.05, 0.0, 0.0, 0.0, 0.0, 25.0],
+    [0.05, 0.0, 0.0, 0.0, 0.0, 30.0],
+    """
+]
+labels = ["no velocities", r"medium $\dot{\phi}$", r"high $\dot{\phi}$ (stable)", "big loops"]
 
 """Use these a time-dependent axisymmetric inertia tensor"""
 def l(t):
@@ -71,63 +76,63 @@ def wrap_euler(theta, phi, psi):
             wrap(phi + np.pi*flip),
             wrap(psi + np.pi*flip))
 
-for theta, thetadot, phi, phidot, psi, psidot in initial_conditions:
+# function to solve one set of ICS
+def solve(ic):
+    theta, thetadot, phi, phidot, psi, psidot = ic
     p_psi = lam3 * (psidot + phidot * np.cos(theta))
-    q = solve_ivp(ELeqns, (0, time), [theta, thetadot, phi, phidot, psi], args=(p_psi,), 
-                  t_eval = t_range, method="DOP853", rtol = 1e-10, atol = 1e-12)
-    
-    theta_unwrapped, thetadot, phi_unwrapped, phidot, psi_unwrapped = q.y
-    theta, phi, psi = wrap_euler(theta_unwrapped, phi_unwrapped, psi_unwrapped)
+    q = solve_ivp(ELeqns, (0, time), [theta, thetadot, phi, phidot, psi], args=(p_psi,),
+                  t_eval=t_range, method="DOP853", rtol=1e-10, atol=1e-12)
+    return q, p_psi
 
+
+def overlay(ics, label=None):
     fig, ax = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
-    ax[0].plot(q.t, theta_unwrapped)
-    ax[0].set(ylabel=r"$\theta$ (rad)", title=r"$\theta$ v.s. t")
-    ax[1].plot(q.t, phi_unwrapped)
-    ax[1].set(ylabel=r"$\phi$ (rad)", title=r"$\phi$ v.s. t")
-    ax[2].plot(q.t, psi_unwrapped)
-    ax[2].set(ylabel=r"$\psi$ (rad)", xlabel="time (s)", title=r"$\psi$ v.s. t ")
+    ax3d = plt.figure().add_subplot(projection="3d")
+    fig_E, ax_E = plt.subplots()
+    fig_th, ax_th = plt.subplots()
+    fig_ph, ax_ph = plt.subplots()
 
+    for ic, lab in zip(ics, labels):
+        q, p_psi = solve(ic)
+        theta_unwrapped, thetadot, phi_unwrapped, phidot, psi_unwrapped = q.y
+        theta, phi, psi = wrap_euler(theta_unwrapped, phi_unwrapped, psi_unwrapped)
 
-    """3D plot in Cartesians, based on projections"""
-    x = l(q.t)*np.sin(theta)*np.sin(phi)
-    y = -l(q.t)*np.sin(theta)*np.cos(phi)
-    z = l(q.t)*np.cos(theta)
-    ax = plt.figure().add_subplot(projection="3d")
-    ax.plot(x, y, z)
-    ax.set_title("Rod Tip Path in Cartesian")
+        ax[0].plot(q.t, theta_unwrapped, label=lab)
+        ax[1].plot(q.t, phi_unwrapped, label=lab)
+        ax[2].plot(q.t, psi_unwrapped, label=lab)
 
-    """Energy Plot"""
-    T, U = energy(q.t, theta, thetadot, phidot, p_psi)
-    plt.figure()
-    plt.plot(q.t, T+U)
-    plt.xlabel("Time (s)")
-    plt.ylabel("Energy (J)")
-    plt.title("Energy v.s. Time")
+        """3D plot in Cartesians, based on projections"""
+        x = l(q.t)*np.sin(theta)*np.sin(phi)
+        y = -l(q.t)*np.sin(theta)*np.cos(phi)
+        z = l(q.t)*np.cos(theta)
+        ax3d.plot(x, y, z, label=lab)
 
-plt.show()
+        """Energy Plot"""
+        T, U = energy(q.t, theta, thetadot, phidot, p_psi)
+        ax_E.plot(q.t, T+U, label=lab)
 
-
-def phase_plots():
-    for (theta, thetadot, phi, phidot, psi, psidot), lab in zip(initial_conditions, labels):
-        p_psi = lam3 * (psidot + phidot * np.cos(theta))
-        q = solve_ivp(ELeqns, (0, time), [theta, thetadot, phi, phidot, psi], args=(p_psi,),
-                      t_eval=t_range, method="DOP853", rtol=1e-10, atol=1e-12)
-        th, thd, ph, phd, ps = q.y
-
-        ph_w = wrap(ph)
+        """Phase plots"""
+        ph_w = wrap(phi_unwrapped)
         ph_w[np.where(np.abs(np.diff(ph_w)) > np.pi)[0]] = np.nan
+        ax_th.plot(theta_unwrapped, thetadot, lw=0.6, label=lab)
+        ax_ph.plot(ph_w, phidot, lw=0.6, label=lab)
 
-        fig, ax = plt.subplots(1, 3, figsize=(14, 4))
-        fig.suptitle(lab)
+    ax[0].set(ylabel=r"$\theta$ (rad)", title=r"$\theta$ v.s. t")
+    ax[1].set(ylabel=r"$\phi$ (rad)", title=r"$\phi$ v.s. t")
+    ax[2].set(ylabel=r"$\psi$ (rad)", xlabel="time (s)", title=r"$\psi$ v.s. t ")
+    ax[0].legend()
 
-        ax[0].plot(th, thd, lw=0.6)
-        ax[0].plot(th[0], thd[0])
-        ax[0].set(xlabel=r"$\theta$", ylabel=r"$\dot{\theta}$", title=r"$\theta$ phase plot")
+    ax3d.set_title("Rod Tip Path in Cartesian")
+    ax3d.legend()
 
-        ax[1].plot(ph_w, phd, lw=0.6)
-        ax[1].plot(ph_w[0], phd[0])
-        ax[1].set(xlabel=r"$\phi$", ylabel=r"$\dot{\phi}$", title=r"$\phi$ phase plot")
-        fig.tight_layout()
+    ax_E.set(xlabel="Time (s)", ylabel="Energy (J)", title="Energy v.s. Time")
+    ax_E.legend()
+
+    ax_th.set(xlabel=r"$\theta$", ylabel=r"$\dot{\theta}$", title=r"$\theta$ phase plot")
+    ax_th.legend()
+    ax_ph.set(xlabel=r"$\phi$", ylabel=r"$\dot{\phi}$", title=r"$\phi$ phase plot")
+    ax_ph.legend()
     plt.show()
 
-phase_plots()
+if __name__ == "__main__":
+    overlay(initial_conditions, labels)
