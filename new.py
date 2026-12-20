@@ -81,11 +81,11 @@ for theta, thetadot, phi, phidot, psi, psidot in initial_conditions:
 
     fig, ax = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
     ax[0].plot(q.t, theta_unwrapped)
-    ax[0].set(ylabel="theta (rad)", title="nutation")
+    ax[0].set(ylabel=r"$\theta$ (rad)", title=r"$\theta v.s. t")
     ax[1].plot(q.t, phi_unwrapped)
-    ax[1].set(ylabel="phi (rad)", title="precession")
+    ax[1].set(ylabel=r"$\phi$ (rad)", title=r"$\phi$ v.s. t")
     ax[2].plot(q.t, psi_unwrapped)
-    ax[2].set(ylabel="psi (rad)", xlabel="time (s)", title="spin")
+    ax[2].set(ylabel=r"\psi (rad)", xlabel="time (s)", title=r"$\psi$ v.s. t ")
 
 
     """3D plot in Cartesians, based on projections"""
